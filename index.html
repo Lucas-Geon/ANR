@@ -477,6 +477,14 @@ function esc(s) {
   ));
 }
 
+function formatNoticeHtml(text) {
+  const safeText = esc(text);
+  return safeText.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:#0056b3; font-weight:bold; text-decoration:underline;">$1</a>'
+  );
+}
+
 function toISODate(dt) {
   const y = dt.getFullYear();
   const m = String(dt.getMonth() + 1).padStart(2, '0');
@@ -739,7 +747,7 @@ function safeStorageSet(key, val) { try { sessionStorage.setItem(key, val); } ca
 function showNoticePopupIfFirstVisit(noticeText) {
   currentNoticeText = noticeText;
   if (safeStorageGet('anr_notice_seen') !== noticeText) {
-    document.getElementById('modalNoticeText').innerText = noticeText;
+    document.getElementById('modalNoticeText').innerHTML = formatNoticeHtml(noticeText);
     document.getElementById('noticeModal').style.display = 'flex';
   }
 }
@@ -751,7 +759,7 @@ function closeNoticeModal() {
 
 function syncNoticeUI() {
   const noticeText = (appData.config && appData.config.notice) ? appData.config.notice : DEFAULT_NOTICE;
-  document.getElementById('noticeDisplay').innerText = noticeText;
+  document.getElementById('noticeDisplay').innerHTML = formatNoticeHtml(noticeText);
   document.getElementById('noticeEditor').value = noticeText;
 
   if (isAdmin) {
