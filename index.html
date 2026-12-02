@@ -1216,9 +1216,13 @@ const isNight = app.type === '나이트킵';
       const cnt = monthNights.length;
       const confirmedCnt = monthNights.filter(d => d.status === '확정').length;
       const isCurrent = app.target === mStr;
-      const isBlocked = !isCurrent && (confirmedCnt >= 1);
-      const tag = closed ? '[신청종료]' : (isBlocked ? '[확정마감]' : (cnt >= 1 ? `[${cnt}/1명·경합]` : `[${cnt}/1명]`));
-      const labelTitle = app.type === '서브나이트킵' ? '2동 서브나이트킵' : '나이트킵'; // ← 이 줄 추가! 
+
+      // ★ 수정: 서브나이트킵은 신청중 포함 1명(cnt >= 1)만 있어도 선택 불가 처리
+      const isBlocked = !isCurrent && (app.type === '서브나이트킵' ? (cnt >= 1) : (confirmedCnt >= 1));
+      const tag = closed
+        ? '[신청종료]'
+        : (isBlocked ? '[마감]' : (cnt >= 1 ? `[${cnt}/1명·경합]` : `[${cnt}/1명]`));
+      const labelTitle = app.type === '서브나이트킵' ? '2동 서브나이트킵' : '나이트킵';
       opts += `<option value="${mStr}" ${isCurrent ? 'selected' : ''} ${(closed || isBlocked) ? 'disabled' : ''}>${mStr} ${labelTitle} ${tag}</option>`;
     }
     sel.innerHTML = opts;
