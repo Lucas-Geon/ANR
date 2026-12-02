@@ -361,7 +361,7 @@
           <option id="optNightWeek" value="NIGHT_WEEK" style="display:none;">🌙 나이트 당첨자 오프일 선택</option>
         </select>
 
-        <select id="part">
+        <select id="part" onchange="renderNightBoard()">
           <option value="1동">1동 (장기 2명 / 나이트 1명)</option>
           <option value="2동">2동 (장기 1명 / 나이트 1명)</option>
           <option value="2동(sub)">2동(sub) (서브나이트 1명)</option>
@@ -1340,7 +1340,19 @@ function renderNightBoard() {
 
     const isOver = (p1.length > 1 || p2.length > 1 || p2Sub.length > 1);
     const closed = isMonthClosed(m);
-    const canSelectMonthNight = canSelectNight && !closed;
+
+   // ★ 추가: 현재 선택한 소속(part) 기준으로 이미 마감된 월인지 확인
+    const selectedPart = document.getElementById('part').value;
+    let isPartFull = false;
+    if (selectedPart === '1동') {
+      isPartFull = p1.some(d => d.status === '확정');
+    } else if (selectedPart === '2동') {
+      isPartFull = p2.some(d => d.status === '확정');
+    } else if (selectedPart === '2동(sub)') {
+      isPartFull = p2Sub.length >= 1;
+    }
+
+    const canSelectMonthNight = canSelectNight && !closed && !isPartFull; // ★ !isPartFull 추가
     const isSelected = (canSelectMonthNight && currentApplyType === 'NIGHT_APPLY' && currentSelectedMonth === mStr);
 
     const card = document.createElement('div');
